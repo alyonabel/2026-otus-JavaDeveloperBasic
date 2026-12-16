@@ -1,7 +1,7 @@
 package ru.otus.java.hw23.http.server.processors;
 
-import org.example.lessons.les23.HttpRequest;
-import org.example.lessons.les23.exceptions.BadRequestException;
+import ru.otus.java.hw23.http.server.HttpRequest;
+import ru.otus.java.hw23.http.server.exceptions.BadRequestException;
 
 import java.io.IOException;
 import java.io.OutputStream;
