@@ -29,9 +29,12 @@ public class HttpServer {
                                 + Thread.currentThread().getName());
                         byte[] buffer = new byte[8192];
                         int n = socket.getInputStream().read(buffer);
-                        if (n == -1) {
+                        if (n < 1) {
+                            System.out.println(
+                                    "Получен пустой запрос, длина: " + n);
                             return;
                         }
+
                         String rawRequest = new String(buffer, 0, n);
                         HttpRequest request = new HttpRequest(rawRequest);
                         request.info(true);

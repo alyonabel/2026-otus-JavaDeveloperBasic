@@ -61,7 +61,7 @@ public class HttpRequest {
                 params.put(keyValue[0],keyValue[1]);
             }
         }
-       body = rawRequest.substring(rawRequest.indexOf("r\n\r\n") +4) ; //Однозанчное место где закончились Header и можно вычитывать body
+       body = rawRequest.substring(rawRequest.indexOf("\r\n\r\n") + 4); ; //Однозанчное место где закончились Header и можно вычитывать body
 
     }
 }
