@@ -1,5 +1,7 @@
 package ru.otus.java.hw24.http.server;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import ru.otus.java.hw24.http.server.application.processors.CalculateRequestProcessor;
 import ru.otus.java.hw24.http.server.application.processors.CreateItemsRequestProcessor;
 import ru.otus.java.hw24.http.server.application.processors.HelloRequestProcessor;
@@ -22,6 +24,9 @@ public class Dispatcher {
     private RequestProcessor defaultStaticResourceProcessor;
     private Map<String, RequestProcessor> router;
 
+    private static final Logger logger =
+            LogManager.getLogger(HttpServer.class);
+
     public Dispatcher() {
         ItemService itemService = new ItemService();//не особо правильное расположение, но для этого сервиса так
         this.router = new HashMap<>();
@@ -41,25 +46,28 @@ public class Dispatcher {
                 return;
             }
             if (!router.containsKey(httpRequest.getRoutingKey())) {
+                logger.info("Маршрут не найден: {}",
+                        httpRequest.getRoutingKey());
                 defaultNotFoundProcessor.process(httpRequest, outputStream);
                 return;
             }
             router.get(httpRequest.getRoutingKey()).process(httpRequest, outputStream);
 
         } catch (BadRequestException e) {
+            logger.warn("Некорректный запрос: {}", e.getMessage());
             String response = "" + "HTTP/1.1 400 Bad request\r\n" + "Content-Type: text/html;charset=utf-8\r\n" +
                     "\r\n" + "<html><body><h1>" + e.getMessage() + "</h1><h2>Demo course Java Developer</h2></body></html>";
             try {
                 outputStream.write(response.getBytes(StandardCharsets.UTF_8));
             } catch (IOException ex) {
-                System.out.println("This is impossible!");
-            }
+                logger.error("Не удалось отправить ответ 400", ex);
+                           }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Ошибка обработки HTTP-запроса", e);
             try {
                 defaultInternalServerErrorProcessor.process(httpRequest, outputStream);
             } catch (IOException ex) {
-                System.out.println("This is impossible!");
+                logger.error("Не удалось отправить ответ 500", ex);
             }
         }
     }

@@ -1,5 +1,8 @@
 package ru.otus.java.hw24.http.server;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -12,6 +15,9 @@ public class HttpServer {
     private final Dispatcher dispatcher;
     private final ExecutorService executorService = Executors.newFixedThreadPool(5);
 
+    private static final Logger logger =
+            LogManager.getLogger(HttpServer.class);
+
     public HttpServer(int port) {
         this.port = port;
         this.dispatcher = new Dispatcher();
@@ -19,22 +25,19 @@ public class HttpServer {
 
     public void start() {
         try (ServerSocket serverSocket = new ServerSocket(port)) {
-            System.out.println("Сервер запущен на порту: " + port);
+            logger.info("Сервер запущен на порту: {}", port);
             while (true) {
                 Socket socket = serverSocket.accept();
-                System.out.println("Клиент подключился");
+                logger.info("Клиент подключился");
                 executorService.execute(() -> {
                     try (socket) {
-                        System.out.println("Начало обработки, имя потока: "
-                                + Thread.currentThread().getName());
+                        logger.debug("Начало обработки, имя потока: {}", Thread.currentThread().getName());
                         byte[] buffer = new byte[8192];
                         int n = socket.getInputStream().read(buffer);
                         if (n < 1) {
-                            System.out.println(
-                                    "Получен пустой запрос, длина: " + n);
+                            logger.warn("Получен пустой запрос, длина: {}", n);
                             return;
                         }
-
                         String rawRequest = new String(buffer, 0, n);
                         HttpRequest request = new HttpRequest(rawRequest);
                         request.info(true);
@@ -43,14 +46,15 @@ public class HttpServer {
                         dispatcher.execute(request, socket.getOutputStream());
 
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        logger.error("Ошибка обработки соединения с клиентом", e);
                     }
                 });
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.fatal("Работа HTTP-сервера прервана", e);
         } finally {
             executorService.shutdown();
+            logger.info("Приём новых подключений прекращён");
         }
     }
 }
