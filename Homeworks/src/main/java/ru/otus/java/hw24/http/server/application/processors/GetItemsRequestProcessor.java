@@ -22,8 +22,7 @@ public class GetItemsRequestProcessor implements RequestProcessor {
     @Override
     public void process(HttpRequest httpRequest, OutputStream outputStream) throws IOException {
         //GET /api/v1/items?id=1
-        Gson gson = new Gson();
-        HttpResponse httpResponse;
+           HttpResponse httpResponse;
         if (httpRequest.containsParameter("id")) {
             Long id;
             try {

@@ -42,8 +42,10 @@ public class HttpResponse {
     }
 
     public String build() {
+        int contentLength = body.getBytes(StandardCharsets.UTF_8).length;
         return "HTTP/1.1 " + statusCode + " " + statusMessage + "\r\n" +
                 "Content-Type: " + contentType + "\r\n" +
+                "Content-Length: " + contentLength + "\r\n" +
                 "\r\n" + body;
     }
 
